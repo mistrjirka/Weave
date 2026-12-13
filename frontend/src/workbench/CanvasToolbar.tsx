@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Box, Braces, ChevronRight, LayoutGrid, Maximize2, MessageSquareText, Redo2, Tags, Undo2 } from "lucide-react";
+import { ArrowUp, Box, Braces, ChevronRight, Download, LayoutGrid, Maximize2, MessageSquareText, Redo2, Tags, Undo2 } from "lucide-react";
 import { ZoomReadout } from "./ArchitectureNode";
 
 type Props = {
@@ -7,10 +7,10 @@ type Props = {
   canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void;
   groupSelectedNodes: () => void; onVariables: () => void; arranging: boolean; autoLayout: () => void;
   showLabels: boolean; setShowLabels: React.Dispatch<React.SetStateAction<boolean>>;
-  showAnnotations: boolean; setShowAnnotations: React.Dispatch<React.SetStateAction<boolean>>; onFit: () => void;
+  showAnnotations: boolean; setShowAnnotations: React.Dispatch<React.SetStateAction<boolean>>; onFit: () => void; onArchitectureExport: () => void;
 };
 
-export function CanvasToolbar({ path, crumbs, goUp, onRoot, onCrumb, canUndo, canRedo, undo, redo, groupSelectedNodes, onVariables, arranging, autoLayout, showLabels, setShowLabels, showAnnotations, setShowAnnotations, onFit }: Props) {
+export function CanvasToolbar({ path, crumbs, goUp, onRoot, onCrumb, canUndo, canRedo, undo, redo, groupSelectedNodes, onVariables, arranging, autoLayout, showLabels, setShowLabels, showAnnotations, setShowAnnotations, onFit, onArchitectureExport }: Props) {
   return (
                 <div className="canvas-toolbar">
                   <div className="breadcrumbs">
@@ -123,6 +123,7 @@ export function CanvasToolbar({ path, crumbs, goUp, onRoot, onCrumb, canUndo, ca
                     >
                       <Maximize2 size={15} />
                     </button>
+                    <button aria-label="Export architecture" title="Export architecture as SVG" onClick={onArchitectureExport}><Download size={15} /></button>
                     <ZoomReadout />
                   </div>
                 </div>

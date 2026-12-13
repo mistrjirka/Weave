@@ -21,6 +21,7 @@ import { WorkbenchLibrary } from "./WorkbenchLibrary";
 import { WorkbenchHeader } from "./WorkbenchHeader";
 import { GraphCanvas } from "./GraphCanvas";
 import { CanvasToolbar } from "./CanvasToolbar";
+import { ArchitectureExportDialog } from "./ArchitectureExportDialog";
 import { ChecksDrawer } from "./ChecksDrawer";
 import { WorkbenchViews } from "./WorkbenchViews";
 import { ValidationBar } from "./ValidationBar";
@@ -98,6 +99,7 @@ export function Workbench({
   const { path, setPath, selection, setSelection, tab, setTab, left, setLeft, search, setSearch, modal, setModal, librarySearchRef, projectTab, setProjectTab, starterId, setStarterId, mobilePanel, setMobilePanel, visibleMobilePanel, sidebarMenuButton, splitView, setSplitView, splitRatio, setSplitRatio, referenceChoice, setReferenceChoice, referenceLocation, setReferenceLocation, referenceInspection, setReferenceInspection, splitButton, comparisonStyle, closeSplitView } = useWorkspaceNavigation(initial, initialTemplates, project.id);
   const { customBlocks, setCustomBlocks } = useCustomBlocks();
   const [checksOpen, setChecksOpen] = useState(false);
+  const [architectureExportOpen, setArchitectureExportOpen] = useState(false);
   const [showLabels, setShowLabels] = useState(false),
     [showAnnotations, setShowAnnotations] = useState(true);
   const editRevision = useRef(0);
@@ -365,7 +367,7 @@ export function Workbench({
                     <strong>{project.name}</strong>
                   </div>
                 )}
-                <CanvasToolbar path={path} crumbs={crumbs} goUp={goUp} onRoot={() => { setPath([]); setSelection(null); setTimeout(() => fitGraph(), 80); }} onCrumb={(i) => { setPath(path.slice(0, i + 1)); setSelection(null); setTimeout(() => fitGraph(), 80); }} canUndo={!!history.length} canRedo={!!future.length} undo={undo} redo={redo} groupSelectedNodes={groupSelectedNodes} onVariables={() => setModal("variables")} arranging={arranging} autoLayout={autoLayout} showLabels={showLabels} setShowLabels={setShowLabels} showAnnotations={showAnnotations} setShowAnnotations={setShowAnnotations} onFit={() => fitGraph({ duration: motion(250) })} />
+                <CanvasToolbar path={path} crumbs={crumbs} goUp={goUp} onRoot={() => { setPath([]); setSelection(null); setTimeout(() => fitGraph(), 80); }} onCrumb={(i) => { setPath(path.slice(0, i + 1)); setSelection(null); setTimeout(() => fitGraph(), 80); }} canUndo={!!history.length} canRedo={!!future.length} undo={undo} redo={redo} groupSelectedNodes={groupSelectedNodes} onVariables={() => setModal("variables")} arranging={arranging} autoLayout={autoLayout} showLabels={showLabels} setShowLabels={setShowLabels} showAnnotations={showAnnotations} setShowAnnotations={setShowAnnotations} onFit={() => fitGraph({ duration: motion(250) })} onArchitectureExport={() => setArchitectureExportOpen(true)} />
                 {tab === "graph" ? (
                   <GraphCanvas
                     canvasRef={canvasRef}
@@ -456,6 +458,7 @@ export function Workbench({
         )}
       </main>
       <MobileTools mobilePanel={mobilePanel} libraryBlocks={left === "blocks"} onBlocks={() => { setLeft("blocks"); setSearch(""); setMobilePanel(mobilePanel === "library" && left === "blocks" ? null : "library"); }} onProjects={() => { setMobilePanel(null); setProjectTab("projects"); setModal("projects"); }} onProperties={() => setMobilePanel(mobilePanel === "properties" ? null : "properties")} />
+      {architectureExportOpen && <ArchitectureExportDialog project={project} path={path} selection={selection} report={report} onClose={() => setArchitectureExportOpen(false)} />}
       <ProjectImport fileRef={fileRef} loadProject={loadProject} notify={notify} />
       {connectionPicker &&
         connectionPicker.projectId === project.id &&

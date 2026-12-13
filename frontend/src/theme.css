@@ -4,7 +4,7 @@
 :root {
   color-scheme: light;
 }
-html:is([data-theme="dark"], [data-theme="black"]) {
+:is(html, .architecture-capture-stage):is([data-theme="dark"], [data-theme="black"]) {
   color-scheme: dark;
   --theme-base: #111113;
   --theme-raised: #212225;
@@ -67,7 +67,7 @@ html:is([data-theme="dark"], [data-theme="black"]) {
 }
 
 /* Neutral dark surfaces keep diagram families colored without tinting the workspace. */
-html[data-theme="black"] {
+:is(html, .architecture-capture-stage)[data-theme="black"] {
   --theme-base: #111111;
   --theme-raised: #222222;
   --theme-deep: #191919;
@@ -204,15 +204,79 @@ html:is([data-theme="dark"], [data-theme="black"])
   border-color: var(--theme-input-border);
   color: var(--theme-text);
 }
-html:is([data-theme="dark"], [data-theme="black"]) .arch-node.mint {
+:is(html, .architecture-capture-stage):is([data-theme="dark"], [data-theme="black"]) .arch-node.mint {
   --tint: var(--theme-green-surface);
 }
-html:is([data-theme="dark"], [data-theme="black"]) .arch-node.violet {
+:is(html, .architecture-capture-stage):is([data-theme="dark"], [data-theme="black"]) .arch-node.violet {
   --tint: var(--theme-violet-surface);
 }
-html:is([data-theme="dark"], [data-theme="black"]) .arch-node.blue {
+:is(html, .architecture-capture-stage):is([data-theme="dark"], [data-theme="black"]) .arch-node.blue {
   --tint: var(--theme-blue-surface);
 }
-html:is([data-theme="dark"], [data-theme="black"]) .arch-node {
+:is(html, .architecture-capture-stage):is([data-theme="dark"], [data-theme="black"]) .arch-node {
   border-left: 3px solid var(--accent);
 }
+
+/* A light export inside a dark editor must not inherit the dark palette. */
+.architecture-capture-stage[data-theme="light"] {
+  color-scheme: light;
+  --theme-base: initial;
+  --theme-raised: initial;
+  --theme-deep: initial;
+  --theme-sidebar: initial;
+  --theme-input: initial;
+  --theme-input-border: initial;
+  --theme-text: initial;
+  --theme-muted: initial;
+  --theme-on-strong: initial;
+  --theme-overlay-highlight: initial;
+  --theme-neutral-surface: initial;
+  --theme-neutral-strong: initial;
+  --theme-neutral-visual: initial;
+  --theme-neutral-border: initial;
+  --theme-green-surface: initial;
+  --theme-green-strong: initial;
+  --theme-green-visual: initial;
+  --theme-green-text: initial;
+  --theme-green-accent: initial;
+  --theme-green-border: initial;
+  --theme-green-line: initial;
+  --theme-violet-surface: initial;
+  --theme-violet-text: initial;
+  --theme-violet-accent: initial;
+  --theme-violet-visual: initial;
+  --theme-violet-border: initial;
+  --theme-blue-surface: initial;
+  --theme-blue-strong: initial;
+  --theme-blue-text: initial;
+  --theme-blue-accent: initial;
+  --theme-blue-visual: initial;
+  --theme-blue-border: initial;
+  --theme-blue-line: initial;
+  --theme-amber-surface: initial;
+  --theme-amber-strong: initial;
+  --theme-amber-text: initial;
+  --theme-amber-accent: initial;
+  --theme-amber-visual: initial;
+  --theme-amber-border: initial;
+  --theme-amber-line: initial;
+  --theme-coral-surface: initial;
+  --theme-coral-text: initial;
+  --theme-coral-accent: initial;
+  --theme-coral-visual: initial;
+  --theme-coral-border: initial;
+  --theme-coral-line: initial;
+  --graph-dots: initial;
+  --graph-edge: initial;
+  --graph-bypass-edge: initial;
+  --graph-weight-edge: initial;
+  --graph-minimap-mask: initial;
+}
+
+.architecture-capture-stage[data-theme="light"] .arch-node { border-left: 1px solid var(--theme-neutral-border, #d7dfd3); }
+.architecture-capture-stage[data-theme="light"] .arch-node.mint { --tint: #e9f3ec; border-left-color: #cbded1; }
+.architecture-capture-stage[data-theme="light"] .arch-node.violet { --tint: #f0ebf8; border-left-color: #d9cfea; }
+.architecture-capture-stage[data-theme="light"] .arch-node.blue { --tint: #eaf1f9; border-left-color: #cad9e9; }
+.architecture-capture-stage[data-theme="light"] .arch-node.amber { border-left-color: #e7d7b4; }
+.architecture-capture-stage[data-theme="light"] .arch-node.coral { border-left-color: #ead2c2; }
+.architecture-capture-stage[data-theme="light"] .arch-node.red { border-left-color: #e4b5a8; }

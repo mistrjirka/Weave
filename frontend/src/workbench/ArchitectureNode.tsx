@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { Handle, Position, useUpdateNodeInternals, type NodeProps, type HandleProps } from "@xyflow/react";
 import { ArrowUpRight, CircleAlert, Database, Shapes } from "lucide-react";
 import { multiOutputLanes, portTop, portLabel } from "../lanePorts";
 import { tokenizerLabel } from "../TokenizerPanel";
@@ -11,6 +11,23 @@ import { format, motion } from "./util";
 import { useReactFlow, useViewport } from "@xyflow/react";
 
 function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
+  const updateInternals = useUpdateNodeInternals();
+  const portSignature = JSON.stringify([data._ports, data._outputs]);
+  useEffect(() => {
+    updateInternals(id);
+  }, [id, portSignature, updateInternals]);
+  return <ArchitectureCard id={id} data={data} selected={selected} />;
+}
+
+/** The editor and vector exporter use the same visual card and diagrams. */
+export function ArchitectureCard({ id, data, selected = false, interactive = true, detailPanel }: {
+  id: string;
+  data: DisplayNode["data"];
+  selected?: boolean;
+  interactive?: boolean;
+  detailPanel?: number;
+}) {
+  const Port = interactive ? Handle : StaticHandle;
   const kind = data.kind;
   const Icon = icons[kind] || Shapes;
   const p = data._previewParams ?? data.params;
@@ -18,11 +35,6 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
   const role = data._role || inferRole(data);
   const color = role === "denoising" ? "coral" : family(kind);
   const shape = data._shape;
-  const updateInternals = useUpdateNodeInternals();
-  const portSignature = JSON.stringify([data._ports, data._outputs]);
-  useEffect(() => {
-    updateInternals(id);
-  }, [id, portSignature, updateInternals]);
   const laneNode = multiOutputLanes.has(kind) || kind === "lane_join";
   return (
     <div
@@ -40,7 +52,7 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
     >
       {data._ports.map((port: string, i: number) => (
         <React.Fragment key={port}>
-          <Handle
+          <Port
             type="target"
             position={Position.Left}
             id={port}
@@ -64,7 +76,7 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
       ))}
       {data._outputs.map((port, i) => (
         <React.Fragment key={port}>
-          <Handle
+          <Port
             type="source"
             position={Position.Right}
             id={port}
@@ -83,7 +95,7 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
       ))}
       {data.share && (
         <>
-          <Handle
+          <Port
             type="source"
             position={Position.Top}
             id="weights-out"
@@ -91,7 +103,7 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
             style={{ left: "55%" }}
             className="weight-handle"
           />
-          <Handle
+          <Port
             type="target"
             position={Position.Top}
             id="weights-in"
@@ -169,7 +181,7 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
           {data._count ? format(data._count) + " params" : shape?.dtype || ""}
         </span>
       </div>
-      {expanded && (
+      {expanded && (interactive ? (
         <button
           className="open-block nodrag"
           onClick={(e) => {
@@ -181,9 +193,23 @@ function ArchitectureNode({ id, data, selected }: NodeProps<DisplayNode>) {
           {kind === "loop" ? "loop body" : kind === "moe" ? "experts" : "block"}
           <ArrowUpRight size={14} />
         </button>
-      )}
+      ) : (
+        <div className="open-block">
+          <span>{kind === "loop" ? "Loop body" : kind === "moe" ? "Experts" : "Block"}{detailPanel !== undefined ? " · panel " + detailPanel : ""}</span>
+          <ArrowUpRight size={14} />
+        </div>
+      ))}
     </div>
   );
+}
+function StaticHandle({ position, type, id, className = "", style, title }: HandleProps) {
+  return <span
+    className={`react-flow__handle react-flow__handle-${position} ${type} ${className}`}
+    data-export-handle={id ?? ""}
+    data-export-handle-type={type}
+    style={style}
+    title={title}
+  />;
 }
 export const nodeTypes = { architecture: ArchitectureNode };
 export function ZoomReadout() {
